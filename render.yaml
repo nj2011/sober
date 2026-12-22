@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: turnstile-solver
+    env: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      # PORT is injected by Render (10000) – do NOT override it here.
+      - key: BROWSERS
+        value: "2"
+      - key: TABS
+        value: "10"
+      - key: timeOut
+        value: "60000"
+      - key: DEBUG
+        value: "1"
