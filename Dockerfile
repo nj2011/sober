@@ -15,8 +15,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Pre-fetch camoufox browser binary at build time
-RUN python3 -m camoufox fetch || true
+# Pre-fetch camoucat/camoufox browser binary at build time
+RUN python3 -m camoucat fetch || python3 -m camoufox fetch || true
 
 COPY api_server.py config.json proxies.txt start.sh ./
 

@@ -7,8 +7,12 @@ import asyncio
 from fastapi import FastAPI, Query, HTTPException, Request
 from fastapi.responses import JSONResponse
 from loguru import logger
-from camoufox import DefaultAddons
-from camoufox.async_api import AsyncCamoufox
+try:
+    from camoucat import DefaultAddons
+    from camoucat.async_api import AsyncCamoufox as AsyncCamoufox
+except ImportError:
+    from camoufox import DefaultAddons
+    from camoufox.async_api import AsyncCamoufox
 import uvicorn
 
 # Kompatibilitas Windows
@@ -1029,7 +1033,7 @@ def _print_banner():
 # ──────────────────────────────────────────────
 def _auto_install():
     import subprocess
-    PACKAGES = ["fastapi==0.95.2", "uvicorn", "camoufox[fetch]", "loguru", "psutil"]
+    PACKAGES = ["fastapi==0.95.2", "uvicorn", "camoucat[fetch]", "camoufox[fetch]", "loguru", "psutil"]
     print("\n" + "═" * 52)
     print("  🔧  Memeriksa dependensi yang dibutuhkan...")
     print("═" * 52)
@@ -1056,15 +1060,22 @@ def _auto_install():
     import shutil
     if not _camoufox_data_exists():
         print("  🌐  Mengunduh data browser Camoufox...")
-        subprocess.check_call([sys.executable, "-m", "camoufox", "fetch"])
+        fetch_cmd = "camoucat" if shutil.which("camoucat") else "camoufox"
+        try:
+            subprocess.check_call([sys.executable, "-m", fetch_cmd, "fetch"])
+        except subprocess.CalledProcessError:
+            subprocess.check_call([sys.executable, "-m", "camoufox", "fetch"])
         print("  ✅  Camoufox berhasil diunduh")
     print("═" * 52 + "\n")
 
 
 def _camoufox_data_exists():
-    d1 = os.path.join(os.path.expanduser("~"), ".camoufox")
-    d2 = os.path.join(os.path.expanduser("~"), ".cache", "camoufox")
-    return (os.path.isdir(d1) and bool(os.listdir(d1))) or (os.path.isdir(d2) and bool(os.listdir(d2)))
+    for name in ("camoufox", "camoucat"):
+        d1 = os.path.join(os.path.expanduser("~"), f".{name}")
+        d2 = os.path.join(os.path.expanduser("~"), ".cache", name)
+        if (os.path.isdir(d1) and bool(os.listdir(d1))) or (os.path.isdir(d2) and bool(os.listdir(d2))):
+            return True
+    return False
 
 
 def _check_xvfb(headless: bool):
@@ -1162,6 +1173,10 @@ def _show_config_summary(cfg: dict):
 
 
 def _interactive_config(cfg: dict) -> dict:
+    # Skip interactive prompt when stdin is not a TTY (e.g., Render/CI)
+    if not sys.stdin.isatty():
+        print("  [i] Non-interactive mode, using config.json defaults")
+        return cfg
     _show_config_summary(cfg)
     print()
     ans = input("  ▶  Lanjutkan? [Enter/Y = ya  |  N = ubah] : ").strip().lower()
