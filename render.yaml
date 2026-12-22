@@ -6,7 +6,6 @@ services:
     dockerContext: .
     healthCheckPath: /health
     envVars:
-      # PORT is injected by Render (10000) – do NOT override it here.
       - key: BROWSERS
         value: "1"
       - key: TABS
