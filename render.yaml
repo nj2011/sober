@@ -8,10 +8,12 @@ services:
     envVars:
       # PORT is injected by Render (10000) – do NOT override it here.
       - key: BROWSERS
-        value: "2"
+        value: "1"
       - key: TABS
-        value: "10"
+        value: "5"
       - key: timeOut
-        value: "60000"
+        value: "180000"
       - key: DEBUG
+        value: "1"
+      - key: PREWARM_BROWSER
         value: "1"
