@@ -3,6 +3,5 @@ services:
     name: cloudflare-challenge-solver
     env: docker
     repo: https://github.com/nj2011/sober
-    rootDir: solver/cloudflare-challenge-solver-main
     plan: standard
     region: oregon
