@@ -4,11 +4,5 @@ services:
     env: docker
     repo: https://github.com/nj2011/sober
     rootDir: solver/cloudflare-challenge-solver-main
-    # Render will install libclang-dev before building so btls-sys/bindgen works
-    buildCommand: "apt-get update && apt-get install -y libclang-dev && cargo build --release --locked --bins"
-    startCommand: "./target/release/cf-solve"
-    envVars:
-      - key: LIBCLANG_PATH
-        value: /usr/lib/llvm-*/lib
     plan: standard
     region: oregon
